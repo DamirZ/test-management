@@ -1,4 +1,32 @@
+import { useEffect, useMemo, useState } from "react";
+import { STATUS_LABELS, TEST_STATUSES } from "./constants";
+import { loadTests, saveTests } from "./storage";
+import type { TestStatus } from "./types";
+
 function App() {
+  const [tests] = useState(loadTests);
+
+  useEffect(() => {
+    saveTests(tests);
+  }, [tests]);
+
+  const statusCounts = useMemo(() => {
+    return TEST_STATUSES.reduce(
+      (counts, status) => {
+        counts[status] = tests.filter((test) => test.status === status).length;
+        return counts;
+      },
+      {
+        waiting: 0,
+        passed: 0,
+        failed: 0,
+        skipped: 0,
+      } satisfies Record<TestStatus, number>,
+    );
+  }, [tests]);
+
+  const testCountLabel = `${tests.length} ${tests.length === 1 ? "test" : "tests"}`;
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -7,7 +35,7 @@ function App() {
           <h1>Test Management</h1>
         </div>
         <div className="summary-pill" aria-label="Total tests">
-          0 tests
+          {testCountLabel}
         </div>
       </header>
 
@@ -16,13 +44,24 @@ function App() {
           <div className="section-heading">
             <div>
               <h2 id="tests-heading">Tests</h2>
-              <p>0 visible</p>
+              <p>{testCountLabel} saved</p>
             </div>
           </div>
 
-          <div className="empty-state">
-            <h3>No tests yet</h3>
-          </div>
+          {tests.length > 0 ? (
+            <div className="status-overview" aria-label="Test status overview">
+              {TEST_STATUSES.map((status) => (
+                <div className="status-card" key={status}>
+                  <span>{STATUS_LABELS[status]}</span>
+                  <strong>{statusCounts[status]}</strong>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <h3>No tests yet</h3>
+            </div>
+          )}
         </section>
       </main>
     </div>
