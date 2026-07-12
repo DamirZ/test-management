@@ -133,6 +133,83 @@ h1 {
   line-height: 1;
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
+.tests-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.tests-table th,
+.tests-table td {
+  border-top: 1px solid #e4e9ee;
+  padding: 14px 20px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tests-table th {
+  background: #f8fafb;
+  color: #4d5963;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tests-table td {
+  color: #34424e;
+}
+
+.tests-table tbody tr:hover {
+  background: #fbfcfd;
+}
+
+.test-name {
+  color: #172026;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.status-badge-waiting {
+  border-color: #f1c96d;
+  background: #fff7df;
+  color: #74541a;
+}
+
+.status-badge-passed {
+  border-color: #91d0a5;
+  background: #eaf8ee;
+  color: #21653a;
+}
+
+.status-badge-failed {
+  border-color: #ef9a9a;
+  background: #fff0f0;
+  color: #9d2727;
+}
+
+.status-badge-skipped {
+  border-color: #c9d2dc;
+  background: #f2f5f8;
+  color: #52616d;
+}
+
 .empty-state {
   display: grid;
   min-height: 220px;
@@ -165,6 +242,10 @@ h1 {
 
   .status-overview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tests-table {
+    min-width: 640px;
   }
 }
 

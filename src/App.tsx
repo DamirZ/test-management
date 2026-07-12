@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import TestTable from "./components/TestTable";
 import { STATUS_LABELS, TEST_STATUSES } from "./constants";
 import { loadTests, saveTests } from "./storage";
 import type { TestStatus } from "./types";
@@ -49,14 +50,17 @@ function App() {
           </div>
 
           {tests.length > 0 ? (
-            <div className="status-overview" aria-label="Test status overview">
-              {TEST_STATUSES.map((status) => (
-                <div className="status-card" key={status}>
-                  <span>{STATUS_LABELS[status]}</span>
-                  <strong>{statusCounts[status]}</strong>
-                </div>
-              ))}
-            </div>
+            <>
+              <div className="status-overview" aria-label="Test status overview">
+                {TEST_STATUSES.map((status) => (
+                  <div className="status-card" key={status}>
+                    <span>{STATUS_LABELS[status]}</span>
+                    <strong>{statusCounts[status]}</strong>
+                  </div>
+                ))}
+              </div>
+              <TestTable tests={tests} />
+            </>
           ) : (
             <div className="empty-state">
               <h3>No tests yet</h3>
