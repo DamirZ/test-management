@@ -28,6 +28,14 @@ textarea {
   font: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 .app-shell {
   width: min(1120px, calc(100% - 32px));
   margin: 0 auto;
@@ -79,6 +87,7 @@ h1 {
   gap: 24px;
 }
 
+.form-section,
 .table-section {
   border: 1px solid #d8e0e7;
   border-radius: 8px;
@@ -104,6 +113,107 @@ h1 {
 .section-heading p {
   margin-bottom: 0;
   color: #66737e;
+}
+
+.test-form {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(160px, 220px) auto;
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+}
+
+.field-group {
+  display: grid;
+  gap: 6px;
+}
+
+.field-group label {
+  color: #34424e;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.field-group input,
+.field-group select {
+  width: 100%;
+  border: 1px solid #bdc8d2;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #172026;
+  min-height: 42px;
+  padding: 8px 10px;
+}
+
+.field-group input:focus,
+.field-group select:focus {
+  border-color: #2f75b5;
+  box-shadow: 0 0 0 3px rgb(47 117 181 / 18%);
+  outline: none;
+}
+
+.form-actions,
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary-button,
+.secondary-button,
+.text-button,
+.danger-button {
+  border-radius: 6px;
+  font-weight: 800;
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
+.primary-button {
+  border: 1px solid #245f94;
+  background: #2f75b5;
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background: #245f94;
+}
+
+.secondary-button {
+  border: 1px solid #bdc8d2;
+  background: #ffffff;
+  color: #34424e;
+}
+
+.secondary-button:hover,
+.text-button:hover {
+  background: #eef3f7;
+}
+
+.text-button,
+.danger-button {
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.text-button {
+  color: #245f94;
+}
+
+.danger-button {
+  color: #9d2727;
+}
+
+.danger-button:hover {
+  background: #fff0f0;
+}
+
+.form-error {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+  color: #9d2727;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .status-overview {
@@ -244,8 +354,21 @@ h1 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .test-form {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
   .tests-table {
-    min-width: 640px;
+    min-width: 760px;
   }
 }
 

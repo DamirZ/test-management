@@ -4,9 +4,11 @@ import StatusBadge from "./StatusBadge";
 
 type TestTableProps = {
   tests: TestCase[];
+  onDeleteTest: (testId: string) => void;
+  onEditTest: (testId: string) => void;
 };
 
-function TestTable({ tests }: TestTableProps) {
+function TestTable({ onDeleteTest, onEditTest, tests }: TestTableProps) {
   return (
     <div className="table-scroll" role="region" aria-label="Tests table">
       <table className="tests-table">
@@ -15,6 +17,7 @@ function TestTable({ tests }: TestTableProps) {
             <th scope="col">Name</th>
             <th scope="col">Status</th>
             <th scope="col">Last modified</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -28,6 +31,24 @@ function TestTable({ tests }: TestTableProps) {
                 <time dateTime={test.lastModified}>
                   {formatDateTime(test.lastModified)}
                 </time>
+              </td>
+              <td>
+                <div className="table-actions">
+                  <button
+                    className="text-button"
+                    onClick={() => onEditTest(test.id)}
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="danger-button"
+                    onClick={() => onDeleteTest(test.id)}
+                    type="button"
+                  >
+                    Delete
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
+import TestForm, { type TestFormValues } from "./components/TestForm";
 import TestTable from "./components/TestTable";
 import { STATUS_LABELS, TEST_STATUSES } from "./constants";
 import { loadTests, saveTests } from "./storage";
-import type { TestStatus } from "./types";
+import type { TestCase, TestStatus } from "./types";
 
 function App() {
-  const [tests] = useState(loadTests);
+  const [tests, setTests] = useState(loadTests);
+  const [editingTestId, setEditingTestId] = useState<string | null>(null);
 
   useEffect(() => {
     saveTests(tests);
   }, [tests]);
+
+  const editingTest =
+    tests.find((test) => test.id === editingTestId) ?? null;
 
   const statusCounts = useMemo(() => {
     return TEST_STATUSES.reduce(
@@ -28,6 +33,53 @@ function App() {
 
   const testCountLabel = `${tests.length} ${tests.length === 1 ? "test" : "tests"}`;
 
+  function handleSubmitTest(values: TestFormValues) {
+    const modifiedAt = new Date().toISOString();
+
+    if (editingTestId !== null) {
+      setTests((currentTests) =>
+        currentTests.map((test) =>
+          test.id === editingTestId
+            ? {
+                ...test,
+                name: values.name,
+                status: values.status,
+                lastModified: modifiedAt,
+              }
+            : test,
+        ),
+      );
+      setEditingTestId(null);
+      return;
+    }
+
+    const newTest: TestCase = {
+      id: createTestId(),
+      name: values.name,
+      status: values.status,
+      lastModified: modifiedAt,
+    };
+
+    setTests((currentTests) => [newTest, ...currentTests]);
+  }
+
+  function handleDeleteTest(testId: string) {
+    const test = tests.find((currentTest) => currentTest.id === testId);
+    const testName = test?.name ?? "this test";
+
+    if (!window.confirm(`Delete "${testName}"?`)) {
+      return;
+    }
+
+    setTests((currentTests) =>
+      currentTests.filter((currentTest) => currentTest.id !== testId),
+    );
+
+    if (editingTestId === testId) {
+      setEditingTestId(null);
+    }
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -41,6 +93,12 @@ function App() {
       </header>
 
       <main className="app-main" aria-labelledby="tests-heading">
+        <TestForm
+          editingTest={editingTest}
+          onCancelEdit={() => setEditingTestId(null)}
+          onSubmit={handleSubmitTest}
+        />
+
         <section className="table-section">
           <div className="section-heading">
             <div>
@@ -59,7 +117,11 @@ function App() {
                   </div>
                 ))}
               </div>
-              <TestTable tests={tests} />
+              <TestTable
+                onDeleteTest={handleDeleteTest}
+                onEditTest={setEditingTestId}
+                tests={tests}
+              />
             </>
           ) : (
             <div className="empty-state">
@@ -70,6 +132,14 @@ function App() {
       </main>
     </div>
   );
+}
+
+function createTestId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `test-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 export default App;
