@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import TestForm, { type TestFormValues } from "./components/TestForm";
 import TestTable from "./components/TestTable";
+import TestToolbar from "./components/TestToolbar";
 import { STATUS_LABELS, TEST_STATUSES } from "./constants";
 import { loadTests, saveTests } from "./storage";
 import type { TestCase, TestStatus } from "./types";
+import { filterTests, type StatusFilter } from "./utils/filtering";
 
 function App() {
   const [tests, setTests] = useState(loadTests);
   const [editingTestId, setEditingTestId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   useEffect(() => {
     saveTests(tests);
@@ -31,7 +35,14 @@ function App() {
     );
   }, [tests]);
 
+  const visibleTests = useMemo(
+    () => filterTests(tests, searchQuery, statusFilter),
+    [searchQuery, statusFilter, tests],
+  );
+
+  const hasActiveFilters = searchQuery.trim().length > 0 || statusFilter !== "all";
   const testCountLabel = `${tests.length} ${tests.length === 1 ? "test" : "tests"}`;
+  const visibleCountLabel = `${visibleTests.length} visible of ${testCountLabel}`;
 
   function handleSubmitTest(values: TestFormValues) {
     const modifiedAt = new Date().toISOString();
@@ -80,6 +91,11 @@ function App() {
     }
   }
 
+  function handleClearFilters() {
+    setSearchQuery("");
+    setStatusFilter("all");
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -103,12 +119,20 @@ function App() {
           <div className="section-heading">
             <div>
               <h2 id="tests-heading">Tests</h2>
-              <p>{testCountLabel} saved</p>
+              <p>{tests.length > 0 ? visibleCountLabel : `${testCountLabel} saved`}</p>
             </div>
           </div>
 
           {tests.length > 0 ? (
             <>
+              <TestToolbar
+                hasActiveFilters={hasActiveFilters}
+                onClearFilters={handleClearFilters}
+                onSearchChange={setSearchQuery}
+                onStatusFilterChange={setStatusFilter}
+                searchQuery={searchQuery}
+                statusFilter={statusFilter}
+              />
               <div className="status-overview" aria-label="Test status overview">
                 {TEST_STATUSES.map((status) => (
                   <div className="status-card" key={status}>
@@ -117,11 +141,24 @@ function App() {
                   </div>
                 ))}
               </div>
-              <TestTable
-                onDeleteTest={handleDeleteTest}
-                onEditTest={setEditingTestId}
-                tests={tests}
-              />
+              {visibleTests.length > 0 ? (
+                <TestTable
+                  onDeleteTest={handleDeleteTest}
+                  onEditTest={setEditingTestId}
+                  tests={visibleTests}
+                />
+              ) : (
+                <div className="empty-state">
+                  <h3>No matching tests</h3>
+                  <button
+                    className="secondary-button"
+                    onClick={handleClearFilters}
+                    type="button"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
             </>
           ) : (
             <div className="empty-state">

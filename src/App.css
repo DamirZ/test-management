@@ -216,6 +216,19 @@ h1 {
   font-weight: 700;
 }
 
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(160px, 220px) auto;
+  gap: 16px;
+  align-items: end;
+  border-bottom: 1px solid #e4e9ee;
+  padding: 16px 20px;
+}
+
+.toolbar .secondary-button {
+  min-height: 42px;
+}
+
 .status-overview {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -322,6 +335,7 @@ h1 {
 
 .empty-state {
   display: grid;
+  gap: 12px;
   min-height: 220px;
   place-items: center;
   padding: 36px 20px;
@@ -358,12 +372,17 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
   .form-actions {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .form-actions button {
+  .form-actions button,
+  .toolbar button {
     width: 100%;
   }
 
