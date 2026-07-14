@@ -34,6 +34,7 @@ button {
 
 button:disabled {
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .app-shell {
@@ -188,6 +189,10 @@ h1 {
 .secondary-button:hover,
 .text-button:hover {
   background: #eef3f7;
+}
+
+.secondary-button:disabled:hover {
+  background: #ffffff;
 }
 
 .text-button,
@@ -385,6 +390,11 @@ h1 {
   margin-bottom: 0;
   font-size: 1rem;
   font-weight: 700;
+}
+
+.empty-state p {
+  margin-bottom: 0;
+  text-align: center;
 }
 
 @media (max-width: 640px) {

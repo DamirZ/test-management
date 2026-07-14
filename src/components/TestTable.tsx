@@ -59,6 +59,7 @@ function TestTable({
               <td>
                 <div className="table-actions">
                   <button
+                    aria-label={`Edit ${test.name}`}
                     className="text-button"
                     onClick={() => onEditTest(test.id)}
                     type="button"
@@ -66,6 +67,7 @@ function TestTable({
                     Edit
                   </button>
                   <button
+                    aria-label={`Delete ${test.name}`}
                     className="danger-button"
                     onClick={() => onDeleteTest(test.id)}
                     type="button"
@@ -97,10 +99,13 @@ function SortableHeader({
 }: SortableHeaderProps) {
   const isActive = sortConfig.field === field;
   const directionLabel = sortConfig.direction === "asc" ? "Asc" : "Desc";
+  const nextDirection =
+    isActive && sortConfig.direction === "asc" ? "descending" : "ascending";
 
   return (
     <th aria-sort={getAriaSort(field, sortConfig)} scope="col">
       <button
+        aria-label={`Sort by ${label} ${nextDirection}`}
         className={`sort-button${isActive ? " sort-button-active" : ""}`}
         onClick={() => onSortChange(field)}
         type="button"

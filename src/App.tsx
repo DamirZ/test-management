@@ -140,7 +140,9 @@ function App() {
           <div className="section-heading">
             <div>
               <h2 id="tests-heading">Tests</h2>
-              <p>{tests.length > 0 ? visibleCountLabel : `${testCountLabel} saved`}</p>
+              <p aria-live="polite">
+                {tests.length > 0 ? visibleCountLabel : `${testCountLabel} saved`}
+              </p>
             </div>
           </div>
 
@@ -173,6 +175,7 @@ function App() {
               ) : (
                 <div className="empty-state">
                   <h3>No matching tests</h3>
+                  <p>Nothing matches the current search and status filter.</p>
                   <button
                     className="secondary-button"
                     onClick={handleClearFilters}
@@ -186,6 +189,7 @@ function App() {
           ) : (
             <div className="empty-state">
               <h3>No tests yet</h3>
+              <p>New tests will appear here after they are added.</p>
             </div>
           )}
         </section>

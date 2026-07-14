@@ -31,11 +31,7 @@ const seedTests: TestCase[] = [
 ];
 
 export function loadTests(): TestCase[] {
-  if (!canUseStorage()) {
-    return getInitialTests();
-  }
-
-  const storedValue = window.localStorage.getItem(STORAGE_KEY);
+  const storedValue = readStoredTests();
 
   if (storedValue === null) {
     return getInitialTests();
@@ -65,15 +61,39 @@ export function saveTests(tests: TestCase[]) {
     return;
   }
 
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tests));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tests));
+  } catch {
+    // Keep the in-memory app usable if browser storage is unavailable or full.
+  }
 }
 
 export function getInitialTests(): TestCase[] {
   return seedTests.map((test) => ({ ...test }));
 }
 
+function readStoredTests() {
+  if (!canUseStorage()) {
+    return null;
+  }
+
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function canUseStorage() {
-  return typeof window !== "undefined" && "localStorage" in window;
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  try {
+    return "localStorage" in window && window.localStorage !== null;
+  } catch {
+    return false;
+  }
 }
 
 function isStoredTestCase(value: unknown): value is TestCase {
