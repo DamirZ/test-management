@@ -6,12 +6,17 @@ import { STATUS_LABELS, TEST_STATUSES } from "./constants";
 import { loadTests, saveTests } from "./storage";
 import type { TestCase, TestStatus } from "./types";
 import { filterTests, type StatusFilter } from "./utils/filtering";
+import { sortTests, type SortConfig, type SortField } from "./utils/sorting";
 
 function App() {
   const [tests, setTests] = useState(loadTests);
   const [editingTestId, setEditingTestId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [sortConfig, setSortConfig] = useState<SortConfig>({
+    field: "lastModified",
+    direction: "desc",
+  });
 
   useEffect(() => {
     saveTests(tests);
@@ -35,10 +40,10 @@ function App() {
     );
   }, [tests]);
 
-  const visibleTests = useMemo(
-    () => filterTests(tests, searchQuery, statusFilter),
-    [searchQuery, statusFilter, tests],
-  );
+  const visibleTests = useMemo(() => {
+    const filteredTests = filterTests(tests, searchQuery, statusFilter);
+    return sortTests(filteredTests, sortConfig);
+  }, [searchQuery, sortConfig, statusFilter, tests]);
 
   const hasActiveFilters = searchQuery.trim().length > 0 || statusFilter !== "all";
   const testCountLabel = `${tests.length} ${tests.length === 1 ? "test" : "tests"}`;
@@ -96,6 +101,22 @@ function App() {
     setStatusFilter("all");
   }
 
+  function handleSortChange(field: SortField) {
+    setSortConfig((currentSort) => {
+      if (currentSort.field === field) {
+        return {
+          field,
+          direction: currentSort.direction === "asc" ? "desc" : "asc",
+        };
+      }
+
+      return {
+        field,
+        direction: field === "lastModified" ? "desc" : "asc",
+      };
+    });
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -145,6 +166,8 @@ function App() {
                 <TestTable
                   onDeleteTest={handleDeleteTest}
                   onEditTest={setEditingTestId}
+                  onSortChange={handleSortChange}
+                  sortConfig={sortConfig}
                   tests={visibleTests}
                 />
               ) : (

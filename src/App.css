@@ -282,6 +282,45 @@ h1 {
   text-transform: uppercase;
 }
 
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  min-height: 28px;
+  padding: 0;
+  text-align: left;
+  text-transform: inherit;
+}
+
+.sort-button:hover,
+.sort-button:focus-visible {
+  color: #245f94;
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid #2f75b5;
+  outline-offset: 3px;
+}
+
+.sort-marker {
+  flex: 0 0 44px;
+  color: #245f94;
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.sort-button-active {
+  color: #172026;
+}
+
 .tests-table td {
   color: #34424e;
 }
@@ -387,7 +426,7 @@ h1 {
   }
 
   .tests-table {
-    min-width: 760px;
+    min-width: 840px;
   }
 }
 
